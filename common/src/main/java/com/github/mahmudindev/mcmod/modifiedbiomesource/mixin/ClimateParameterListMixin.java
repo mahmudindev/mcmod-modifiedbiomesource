@@ -11,8 +11,7 @@ import java.util.List;
 public abstract class ClimateParameterListMixin<T> implements IClimateParameterList<T> {
     @Shadow @Final @Mutable private List<Pair<Climate.ParameterPoint, T>> values;
     @Shadow @Final @Mutable private Climate.RTree<T> index;
-    @Unique
-    private boolean changed;
+    @Unique private boolean changed;
 
     @Override
     public void change(List<Pair<Climate.ParameterPoint, T>> values) {
