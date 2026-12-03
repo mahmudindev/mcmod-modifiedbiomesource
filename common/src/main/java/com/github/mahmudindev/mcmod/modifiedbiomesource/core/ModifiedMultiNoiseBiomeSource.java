@@ -114,10 +114,7 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
 
         Holder<Biome> fallback = getFallback();
         if (fallback != null) {
-            values.add(new Pair<>(
-                    Climate.parameters(0, 0, 0, 0, 0, 0, 0),
-                    fallback
-            ));
+            values.add(new Pair<>(Climate.parameters(0, 0, 0, 0, 0, 0, 0), fallback));
         }
 
         ((IClimateParameterList<Holder<Biome>>) parameters).change(values);
