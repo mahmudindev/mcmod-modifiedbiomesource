@@ -114,10 +114,7 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
 
         Holder<Biome> fallback = getFallback();
         if (fallback != null) {
-            values.add(new Pair<>(
-                    Climate.parameters(0, 0, 0, 0, 0, 0, 0),
-                    fallback
-            ));
+            values.add(new Pair<>(Climate.parameters(0, 0, 0, 0, 0, 0, 0), fallback));
         }
 
         ((IClimateParameterList<Holder<Biome>>) parameters).change(values);
@@ -138,12 +135,32 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
 
     @Override
     public BiomeResolver createResolver(Climate.Sampler sampler) {
-        return (quartX, quartY, quartZ) -> this.getNoiseBiome(sampler.sample(quartX, quartY, quartZ));
+        return (quartX, quartY, quartZ) -> {
+            return this.getNoiseBiome(sampler.sample(quartX, quartY, quartZ));
+        };
     }
 
     @Override
-    public BiomeResolver createResolverForChunk(Climate.Sampler sampler, int minQuartX, int minQuartY, int minQuartZ, int quartSizeX, int quartSizeY, int quartSizeZ) {
-        DensityVolume volume = new DensityVolume(quartSizeX, quartSizeY, quartSizeZ, QuartPos.toBlock(minQuartX), QuartPos.toBlock(minQuartY), QuartPos.toBlock(minQuartZ), 4, 4, 4);
+    public BiomeResolver createResolverForChunk(
+            Climate.Sampler sampler,
+            int minQuartX,
+            int minQuartY,
+            int minQuartZ,
+            int quartSizeX,
+            int quartSizeY,
+            int quartSizeZ
+    ) {
+        DensityVolume volume = new DensityVolume(
+                quartSizeX,
+                quartSizeY,
+                quartSizeZ,
+                QuartPos.toBlock(minQuartX),
+                QuartPos.toBlock(minQuartY),
+                QuartPos.toBlock(minQuartZ),
+                4,
+                4,
+                4
+        );
         DensityBuffer temperature = DensityBuffer.createUnpooled(volume.size());
         DensityBuffer vegetation = DensityBuffer.createUnpooled(volume.size());
         DensityBuffer continents = DensityBuffer.createUnpooled(volume.size());
@@ -157,8 +174,19 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
         sampler.depth().sampleVolume(depth, volume);
         sampler.weirdness().sampleVolume(ridges, volume);
         return (quartX, quartY, quartZ) -> {
-            int index = volume.indexUnchecked(quartX - minQuartX, quartY - minQuartY, quartZ - minQuartZ);
-            return this.getNoiseBiome(Climate.target(temperature.get(index), vegetation.get(index), continents.get(index), erosion.get(index), depth.get(index), ridges.get(index)));
+            int index = volume.indexUnchecked(
+                    quartX - minQuartX,
+                    quartY - minQuartY,
+                    quartZ - minQuartZ
+            );
+            return this.getNoiseBiome(Climate.target(
+                    temperature.get(index),
+                    vegetation.get(index),
+                    continents.get(index),
+                    erosion.get(index),
+                    depth.get(index),
+                    ridges.get(index)
+            ));
         };
     }
 }
