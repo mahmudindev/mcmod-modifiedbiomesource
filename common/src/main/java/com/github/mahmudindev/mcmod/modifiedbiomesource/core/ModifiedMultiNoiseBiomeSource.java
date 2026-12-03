@@ -103,6 +103,8 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
             return parameters;
         }
 
+        parameters = ((IClimateParameterList<Holder<Biome>>) parameters).clone();
+
         List<Pair<Climate.ParameterPoint, Holder<Biome>>> values = parameters
                 .values()
                 .stream()
@@ -111,10 +113,7 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
 
         Holder<Biome> fallback = getFallback();
         if (fallback != null) {
-            values.add(new Pair<>(
-                    Climate.parameters(0, 0, 0, 0, 0, 0, 0),
-                    fallback
-            ));
+            values.add(new Pair<>(Climate.parameters(0, 0, 0, 0, 0, 0, 0), fallback));
         }
 
         ((IClimateParameterList<Holder<Biome>>) parameters).change(values);
