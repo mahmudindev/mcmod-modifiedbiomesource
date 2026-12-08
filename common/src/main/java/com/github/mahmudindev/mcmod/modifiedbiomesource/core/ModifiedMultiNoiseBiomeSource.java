@@ -13,6 +13,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -36,6 +37,10 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
             Codec.BOOL.optionalFieldOf("mod_support").forGetter(v -> v.modSupport),
             RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("allows").forGetter(v -> v.allows),
             RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("denies").forGetter(v -> v.denies),
+            Codec.BOOL.optionalFieldOf("allow_mountain").forGetter(v -> v.allowMountain),
+            Codec.BOOL.optionalFieldOf("allow_river").forGetter(v -> v.allowRiver),
+            Codec.BOOL.optionalFieldOf("allow_beach").forGetter(v -> v.allowBeach),
+            Codec.BOOL.optionalFieldOf("allow_ocean").forGetter(v -> v.allowOcean),
             Biome.CODEC.optionalFieldOf("fallback").forGetter(v -> v.fallback)
     ).apply(i, ModifiedMultiNoiseBiomeSource::new));
 
@@ -43,6 +48,10 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
     private final Optional<Boolean> modSupport;
     private final Optional<HolderSet<Biome>> allows;
     private final Optional<HolderSet<Biome>> denies;
+    private final Optional<Boolean> allowMountain;
+    private final Optional<Boolean> allowRiver;
+    private final Optional<Boolean> allowBeach;
+    private final Optional<Boolean> allowOcean;
     private final Optional<Holder<Biome>> fallback;
 
     public ModifiedMultiNoiseBiomeSource(
@@ -50,12 +59,20 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
             Optional<Boolean> modSupport,
             Optional<HolderSet<Biome>> allows,
             Optional<HolderSet<Biome>> denies,
+            Optional<Boolean> allowMountain,
+            Optional<Boolean> allowRiver,
+            Optional<Boolean> allowBeach,
+            Optional<Boolean> allowOcean,
             Optional<Holder<Biome>> fallback
     ) {
         this.parameters = parameters;
         this.modSupport = modSupport;
         this.allows = allows;
         this.denies = denies;
+        this.allowMountain = allowMountain;
+        this.allowRiver = allowRiver;
+        this.allowBeach = allowBeach;
+        this.allowOcean = allowOcean;
         this.fallback = fallback;
     }
 
@@ -72,7 +89,27 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
     @Override
     public boolean canGenerate(Holder<Biome> biome) {
         return this.allows.map(biomes -> {
-            return biomes.contains(biome);
+            if (biomes.contains(biome)) {
+                return true;
+            }
+
+            if (this.allowMountain.orElse(false) && biome.is(BiomeTags.IS_MOUNTAIN)) {
+                return true;
+            }
+
+            if (this.allowRiver.orElse(false) && biome.is(BiomeTags.IS_RIVER)) {
+                return true;
+            }
+
+            if (this.allowBeach.orElse(false) && biome.is(BiomeTags.IS_BEACH)) {
+                return true;
+            }
+
+            if (this.allowOcean.orElse(false) && biome.is(BiomeTags.IS_OCEAN)) {
+                return true;
+            }
+
+            return false;
         }).orElse(true) && !this.denies.map(biomes -> {
             return biomes.contains(biome);
         }).orElse(false);
