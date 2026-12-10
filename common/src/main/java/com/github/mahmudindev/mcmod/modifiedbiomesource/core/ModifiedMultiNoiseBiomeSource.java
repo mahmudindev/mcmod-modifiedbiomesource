@@ -171,14 +171,14 @@ public class ModifiedMultiNoiseBiomeSource extends BiomeSource implements IModif
     }
 
     @Override
-    public BiomeResolver createResolver(Climate.Sampler sampler) {
+    public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
         return (quartX, quartY, quartZ) -> {
             return this.getNoiseBiome(sampler.sample(quartX, quartY, quartZ));
         };
     }
 
     @Override
-    public BiomeResolver createResolverForChunk(
+    public NoiseBiomeResolver createResolverForChunk(
             Climate.Sampler sampler,
             int minQuartX,
             int minQuartY,

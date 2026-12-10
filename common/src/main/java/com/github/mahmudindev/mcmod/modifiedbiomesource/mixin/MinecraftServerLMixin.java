@@ -40,6 +40,7 @@ public abstract class MinecraftServerLMixin {
             LevelLoadListener levelLoadListener,
             boolean propagatesCrashes,
             NotificationManager notificationManager,
+            long minRekeyTimeMs,
             CallbackInfo ci
     ) {
         RegistryAccess.Frozen registryAccess = this.registryAccess();

@@ -104,7 +104,7 @@ public class ModifiedTheEndBiomeSource extends BiomeSource implements IModifiedB
     }
 
     @Override
-    public BiomeResolver createResolver(Climate.Sampler sampler) {
+    public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
         return (quartX, quartY, quartZ) -> this.getNoiseBiome(quartX, quartY, quartZ, sampler);
     }
 
